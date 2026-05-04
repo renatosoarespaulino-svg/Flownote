@@ -1,0 +1,476 @@
+  <!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>FlowNote — Bloco de Notas Premium</title>
+    <!-- Google Fonts + Font Awesome Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: all 0.2s ease;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(145deg, #c0d9ff 0%, #e6d5ff 50%, #ffe0f0 100%);
+            background-attachment: fixed;
+            padding: 24px;
+            transition: background 0.4s;
+        }
+
+        /* Tema Dark dinâmico */
+        body.dark {
+            background: linear-gradient(145deg, #0f172a 0%, #1e1b2f 50%, #111827 100%);
+        }
+
+        /* Container principal estilo glassmorfismo */
+        .notebook-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.35);
+            backdrop-filter: blur(18px);
+            border-radius: 2.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255,255,255,0.5);
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.4);
+        }
+
+        body.dark .notebook-container {
+            background: rgba(15, 23, 42, 0.65);
+            border-color: rgba(255,255,255,0.15);
+            box-shadow: 0 20px 35px -10px rgba(0,0,0,0.5);
+        }
+
+        /* Header com botões principais */
+        .note-header {
+            padding: 1.2rem 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+        body.dark .note-header {
+            border-bottom-color: rgba(255,255,255,0.1);
+        }
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .logo-icon {
+            background: #ffffffcc;
+            backdrop-filter: blur(4px);
+            width: 42px;
+            height: 42px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            color: #4f46e5;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+        .logo-text h2 {
+            font-weight: 700;
+            font-size: 1.5rem;
+            letter-spacing: -0.3px;
+            background: linear-gradient(135deg, #1e1b4b, #4c1d95);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        body.dark .logo-text h2 {
+            background: linear-gradient(135deg, #c084fc, #a78bfa);
+            -webkit-background-clip: text;
+            background-clip: text;
+        }
+        .logo-text p {
+            font-size: 0.7rem;
+            opacity: 0.7;
+            font-weight: 500;
+        }
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .action-btn {
+            background: rgba(255,255,255,0.65);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+            font-size: 0.85rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            transition: 0.2s;
+        }
+        .action-btn:hover {
+            background: white;
+            transform: scale(0.97);
+            box-shadow: 0 8px 18px rgba(0,0,0,0.1);
+        }
+        body.dark .action-btn {
+            background: #1e293b;
+            color: #e2e8f0;
+        }
+        body.dark .action-btn:hover {
+            background: #334155;
+        }
+
+        /* Toolbar de formatação rica */
+        .toolbar {
+            padding: 0.8rem 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            background: rgba(255,255,255,0.2);
+            align-items: center;
+        }
+        body.dark .toolbar {
+            background: rgba(0,0,0,0.2);
+            border-bottom-color: rgba(255,255,255,0.05);
+        }
+        .tool-group {
+            display: flex;
+            gap: 6px;
+            background: rgba(255,255,255,0.4);
+            padding: 4px 12px;
+            border-radius: 60px;
+            align-items: center;
+        }
+        body.dark .tool-group {
+            background: #0f172a80;
+        }
+        .tool-btn {
+            background: transparent;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: #1f2937;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.15s;
+        }
+        body.dark .tool-btn {
+            color: #cbd5e1;
+        }
+        .tool-btn:hover {
+            background: rgba(255,255,255,0.7);
+            transform: translateY(-2px);
+        }
+        body.dark .tool-btn:hover {
+            background: #334155;
+        }
+        .color-picker {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            background: transparent;
+            border: 2px solid white;
+        }
+        select.tool-select {
+            background: rgba(255,255,255,0.7);
+            border: none;
+            padding: 6px 10px;
+            border-radius: 30px;
+            font-weight: 500;
+        }
+        body.dark select.tool-select {
+            background: #1e293b;
+            color: white;
+        }
+
+        /* Área principal editor */
+        .editor-area {
+            padding: 2rem 2rem 2rem 2rem;
+        }
+        .rich-editor {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(8px);
+            border-radius: 2rem;
+            min-height: 500px;
+            padding: 2rem;
+            font-size: 1rem;
+            line-height: 1.6;
+            outline: none;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05);
+            transition: all 0.2s;
+            color: #0f172a;
+            overflow-y: auto;
+        }
+        body.dark .rich-editor {
+            background: #1e293bb3;
+            color: #f1f5f9;
+        }
+        .rich-editor:focus {
+            background: rgba(255,255,255,0.95);
+            box-shadow: 0 20px 30px -12px rgba(0,0,0,0.2);
+        }
+        body.dark .rich-editor:focus {
+            background: #0f172ae6;
+        }
+
+        /* Rodapé com contadores */
+        .footer-stats {
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            border-top: 1px solid rgba(0,0,0,0.08);
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #2d3a4b;
+        }
+        body.dark .footer-stats {
+            border-top-color: #334155;
+            color: #cbd5e6;
+        }
+        .stats-badge {
+            background: rgba(0,0,0,0.1);
+            padding: 6px 14px;
+            border-radius: 30px;
+            backdrop-filter: blur(4px);
+        }
+
+        @media (max-width: 750px) {
+            body { padding: 12px; }
+            .toolbar { justify-content: center; }
+            .editor-area { padding: 1rem; }
+            .rich-editor { padding: 1.2rem; min-height: 320px; }
+            .tool-group { flex-wrap: wrap; }
+        }
+    </style>
+</head>
+<body>
+<div class="notebook-container">
+    <div class="note-header">
+        <div class="logo-area">
+            <div class="logo-icon"><i class="fas fa-feather-alt"></i></div>
+            <div class="logo-text">
+                <h2>FlowNote</h2>
+                <p>bloco de notas inteligente</p>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button id="clearBtn" class="action-btn"><i class="fas fa-trash-alt"></i> Limpar</button>
+            <button id="copyBtn" class="action-btn"><i class="fas fa-copy"></i> Copiar tudo</button>
+            <button id="themeToggleBtn" class="action-btn"><i class="fas fa-moon"></i> Modo</button>
+        </div>
+    </div>
+
+    <!-- Barra de ferramentas rica -->
+    <div class="toolbar">
+        <div class="tool-group">
+            <button class="tool-btn" data-command="bold" title="Negrito"><i class="fas fa-bold"></i></button>
+            <button class="tool-btn" data-command="italic" title="Itálico"><i class="fas fa-italic"></i></button>
+            <button class="tool-btn" data-command="underline" title="Sublinhado"><i class="fas fa-underline"></i></button>
+            <button class="tool-btn" data-command="strikeThrough" title="Tachado"><i class="fas fa-strikethrough"></i></button>
+        </div>
+        <div class="tool-group">
+            <button class="tool-btn" data-command="justifyLeft" title="Esquerda"><i class="fas fa-align-left"></i></button>
+            <button class="tool-btn" data-command="justifyCenter" title="Centro"><i class="fas fa-align-center"></i></button>
+            <button class="tool-btn" data-command="justifyRight" title="Direita"><i class="fas fa-align-right"></i></button>
+            <button class="tool-btn" data-command="justifyFull" title="Justificar"><i class="fas fa-align-justify"></i></button>
+        </div>
+        <div class="tool-group">
+            <button class="tool-btn" data-command="insertUnorderedList" title="Lista com marcadores"><i class="fas fa-list-ul"></i></button>
+            <button class="tool-btn" data-command="insertOrderedList" title="Lista numerada"><i class="fas fa-list-ol"></i></button>
+        </div>
+        <div class="tool-group">
+            <input type="color" id="textColorPicker" class="color-picker" value="#4f46e5" title="Cor do texto">
+            <input type="color" id="highlightPicker" class="color-picker" value="#fde047" title="Cor de destaque">
+            <button class="tool-btn" id="removeFormatBtn" title="Limpar formatação"><i class="fas fa-eraser"></i></button>
+        </div>
+        <div class="tool-group">
+            <select id="fontSizeSelect" class="tool-select">
+                <option value="1">Pequeno</option>
+                <option value="3" selected>Normal</option>
+                <option value="5">Grande</option>
+                <option value="6">Muito Grande</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="editor-area">
+        <div id="editor" class="rich-editor" contenteditable="true" placeholder="Escreva aqui suas anotações..."></div>
+    </div>
+
+    <div class="footer-stats">
+        <div class="stats-badge" id="wordCountDisplay">📄 0 palavras | 0 caracteres</div>
+        <div class="stats-badge"><i class="far fa-save"></i> salvo automaticamente</div>
+    </div>
+</div>
+
+<script>
+    // -------- ESPECIALISTA UI/UX: BLOCO DE NOTAS MULTIFUNCIONAL --------
+    (function() {
+        const editor = document.getElementById('editor');
+        const wordSpan = document.getElementById('wordCountDisplay');
+        const clearBtn = document.getElementById('clearBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const themeToggle = document.getElementById('themeToggleBtn');
+        const textColorPicker = document.getElementById('textColorPicker');
+        const highlightPicker = document.getElementById('highlightPicker');
+        const removeFormatBtn = document.getElementById('removeFormatBtn');
+        const fontSizeSelect = document.getElementById('fontSizeSelect');
+
+        // Estado inicial / localStorage
+        let currentTheme = localStorage.getItem('flownote_theme') || 'light';
+
+        // Aplicar tema
+        function applyTheme(theme) {
+            if (theme === 'dark') {
+                document.body.classList.add('dark');
+                localStorage.setItem('flownote_theme', 'dark');
+                themeToggle.innerHTML = '<i class="fas fa-sun"></i> Claro';
+            } else {
+                document.body.classList.remove('dark');
+                localStorage.setItem('flownote_theme', 'light');
+                themeToggle.innerHTML = '<i class="fas fa-moon"></i> Escuro';
+            }
+        }
+
+        themeToggle.addEventListener('click', () => {
+            const newTheme = document.body.classList.contains('dark') ? 'light' : 'dark';
+            applyTheme(newTheme);
+        });
+
+        // Carregar conteúdo salvo
+        function loadContent() {
+            const saved = localStorage.getItem('flownote_content');
+            if (saved && saved.trim() !== "") {
+                editor.innerHTML = saved;
+            } else {
+                editor.innerHTML = `<div style="font-family: Inter; color: #334155;"><i class="fas fa-pen-fancy"></i> ✨ Bem-vindo ao FlowNote!<br>Comece a escrever, formate com a barra superior, altere cores e muito mais.<br><br><b>Dicas:</b> use listas, negrito, e veja o contador em tempo real.</div>`;
+            }
+            updateWordCount();
+        }
+
+        // Salvar conteúdo
+        function saveContent() {
+            localStorage.setItem('flownote_content', editor.innerHTML);
+        }
+
+        // Atualizar contador de palavras e caracteres
+        function updateWordCount() {
+            const text = editor.innerText || "";
+            const charCount = text.length;
+            const words = text.trim() === "" ? 0 : text.trim().split(/\s+/).length;
+            wordSpan.innerHTML = `📄 ${words} palavra${words !== 1 ? 's' : ''} | ${charCount} caractere${charCount !== 1 ? 's' : ''}`;
+        }
+
+        // Evento de input + salvar
+        editor.addEventListener('input', () => {
+            saveContent();
+            updateWordCount();
+        });
+        editor.addEventListener('keyup', updateWordCount);
+        editor.addEventListener('blur', saveContent);
+
+        // Comandos de formatação (execCommand)
+        function exec(cmd, value = null) {
+            document.execCommand(cmd, false, value);
+            editor.focus();
+            saveContent();
+            updateWordCount();
+        }
+
+        // Todos os botões de formatação
+        const commandButtons = document.querySelectorAll('[data-command]');
+        commandButtons.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const cmd = btn.getAttribute('data-command');
+                if (cmd === 'justifyLeft') exec('justifyLeft');
+                else if (cmd === 'justifyCenter') exec('justifyCenter');
+                else if (cmd === 'justifyRight') exec('justifyRight');
+                else if (cmd === 'justifyFull') exec('justifyFull');
+                else if (cmd === 'insertUnorderedList') exec('insertUnorderedList');
+                else if (cmd === 'insertOrderedList') exec('insertOrderedList');
+                else if (cmd === 'bold') exec('bold');
+                else if (cmd === 'italic') exec('italic');
+                else if (cmd === 'underline') exec('underline');
+                else if (cmd === 'strikeThrough') exec('strikeThrough');
+                editor.focus();
+            });
+        });
+
+        // Cor do texto
+        textColorPicker.addEventListener('input', (e) => {
+            exec('foreColor', e.target.value);
+        });
+        // Cor de destaque (backColor)
+        highlightPicker.addEventListener('input', (e) => {
+            exec('backColor', e.target.value);
+        });
+        // Remover formatação
+        removeFormatBtn.addEventListener('click', () => {
+            exec('removeFormat');
+        });
+        // Tamanho da fonte
+        fontSizeSelect.addEventListener('change', (e) => {
+            const size = e.target.value;
+            exec('fontSize', size);
+        });
+
+        // Limpar tudo
+        clearBtn.addEventListener('click', () => {
+            if (confirm("Limpar todo o conteúdo do bloco de notas?")) {
+                editor.innerHTML = '';
+                saveContent();
+                updateWordCount();
+                editor.focus();
+            }
+        });
+
+        // Copiar tudo (texto puro + HTML como backup)
+        copyBtn.addEventListener('click', async () => {
+            const plainText = editor.innerText;
+            try {
+                await navigator.clipboard.writeText(plainText);
+                const originalText = copyBtn.innerHTML;
+                copyBtn.innerHTML = '<i class="fas fa-check"></i> Copiado!';
+                setTimeout(() => {
+                    copyBtn.innerHTML = originalText;
+                }, 1500);
+            } catch (err) {
+                alert('Não foi possível copiar.');
+            }
+        });
+
+        // Garantir que o foco e eventos extras de salvamento
+        window.addEventListener('beforeunload', () => {
+            saveContent();
+        });
+
+        // Inicialização
+        applyTheme(currentTheme);
+        loadContent();
+        // salvar sempre que perder foco
+        editor.addEventListener('blur', saveContent);
+        // atualizar contador depois de colar
+        editor.addEventListener('paste', () => setTimeout(() => { saveContent(); updateWordCount(); }, 50));
+    })();
+</script>
+</body>
+</html>
